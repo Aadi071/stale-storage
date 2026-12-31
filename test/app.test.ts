@@ -68,7 +68,7 @@ test("F9: a snapshot of an old version, from its git tag", async () => {
 
   await expect(save({ config, dir: web, tag: "v1.0.0" })).rejects.toThrow("snapshots/v1.0.0.json is already there");
   await expect(save({ config, dir: web, tag: "v9" })).rejects.toThrow('There is no tag "v9"');
-  await expect(save({ config: { ...config, prepare: "node -e process.exit(4)" }, dir: web, tag: "v1.0.0", force: true })).rejects.toThrow("ended with code 4");
+  await expect(save({ config: { ...config, prepare: 'node -e "process.exit(4)"' }, dir: web, tag: "v1.0.0", force: true })).rejects.toThrow("ended with code 4");
   expect(git("worktree", "list").trim().split("\n")).toHaveLength(1);
   await expect(save({ config, dir: folder({ "seed.mjs": "export default () => {}" }), tag: "v1.0.0" })).rejects.toThrow("is not in a git repository");
 });
