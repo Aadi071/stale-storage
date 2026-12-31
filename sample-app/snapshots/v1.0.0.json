@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "name": "v1.0.0",
+  "date": "2026-12-31T09:40:00.386Z",
+  "playwright": "1.66.1",
+  "removed": [
+    "localStorage \"auth\", at \"accessToken\""
+  ],
+  "lost": [],
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:4319",
+      "localStorage": [
+        {
+          "name": "auth",
+          "value": "{\"user\":\"ada\",\"accessToken\":\"\"}"
+        },
+        {
+          "name": "cart",
+          "value": "[{\"id\":\"lamp\",\"qty\":1},{\"id\":\"chair\",\"qty\":1}]"
+        },
+        {
+          "name": "settings",
+          "value": "{\"dark\":true}"
+        }
+      ],
+      "indexedDB": [
+        {
+          "name": "shop",
+          "version": 1,
+          "stores": [
+            {
+              "name": "notes",
+              "autoIncrement": true,
+              "records": [
+                {
+                  "valueEncoded": [
+                    "o",
+                    "text",
+                    "Measure the door first",
+                    "written",
+                    {
+                      "d": "2026-12-31T09:39:57.581Z"
+                    },
+                    "bytes",
+                    {
+                      "ta": {
+                        "b": "TWVhc3VyZSB0aGUgZG9vciBmaXJzdA==",
+                        "k": "ui8"
+                      }
+                    },
+                    "size",
+                    {
+                      "bi": "12345678901234567890"
+                    },
+                    "id",
+                    1
+                  ]
+                }
+              ],
+              "indexes": [],
+              "keyPath": "id"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

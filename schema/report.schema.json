@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "stale-storage report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["baseUrl", "snapshots", "empty", "new", "removable", "notes"],
+  "properties": {
+    "baseUrl": { "type": "string" },
+    "snapshots": {
+      "type": "array",
+      "description": "The newest version comes first",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "date", "file", "status", "problems", "unchecked", "changes"],
+        "properties": {
+          "name": { "type": "string", "description": "The version that saved the data" },
+          "date": { "type": "string" },
+          "file": { "type": "string" },
+          "status": { "enum": ["ok", "failed", "unchecked"], "description": "\"failed\" when old data is the likely cause. \"unchecked\" when nothing is known about at least one page" },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["page", "kind", "message", "worksWith"],
+              "properties": {
+                "page": { "type": "string" },
+                "kind": { "$ref": "#/definitions/kind" },
+                "message": { "type": "string" },
+                "worksWith": { "type": "array", "items": { "enum": ["empty", "new"] }, "description": "Works with an empty browser, or with data that this version made. Empty for a check that was not tried with new data" }
+              }
+            }
+          },
+          "unchecked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["page", "reason"],
+              "properties": { "page": { "type": ["string", "null"], "description": "Null when the whole snapshot cannot be used" }, "reason": { "type": "string" } }
+            }
+          },
+          "changes": { "type": "array", "items": { "type": "string" }, "description": "What this version stores in another form. A hint, and not a proof. Also filled when the status is \"ok\"" }
+        }
+      }
+    },
+    "empty": { "$ref": "#/definitions/control" },
+    "new": { "anyOf": [{ "$ref": "#/definitions/control" }, { "type": "null" }], "description": "Null without a seed script, or when it does not work with this version" },
+    "removable": { "type": "array", "items": { "type": "string" }, "description": "Files that can be deleted, because there are more than \"keep\"" },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "definitions": {
+    "kind": { "enum": ["signIn", "load", "stuck", "blank", "loading", "error", "check", "console"] },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "problems"],
+      "properties": {
+        "status": { "enum": ["ok", "failed"] },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["page", "kind", "message"],
+            "properties": { "page": { "type": "string" }, "kind": { "$ref": "#/definitions/kind" }, "message": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

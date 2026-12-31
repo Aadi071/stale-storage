@@ -1,0 +1,69 @@
+{
+  "name": "stale-storage",
+  "version": "0.1.0",
+  "description": "Test your new version with the browser data that returning users already have.",
+  "keywords": [
+    "localstorage",
+    "indexeddb",
+    "playwright",
+    "migration",
+    "regression",
+    "testing",
+    "e2e",
+    "github-actions"
+  ],
+  "license": "MIT",
+  "author": "Aadi071",
+  "homepage": "https://github.com/Aadi071/stale-storage#readme",
+  "bugs": "https://github.com/Aadi071/stale-storage/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aadi071/stale-storage.git"
+  },
+  "type": "module",
+  "bin": {
+    "stale-storage": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "npm run build && tsc",
+    "test": "npm run build && vitest run",
+    "sample": "npm run build && node dist/cli.js check -c sample-app/stale-storage.config.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@actions/github": "^9.1.1",
+    "jiti": "^2.7.0"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.51"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "ajv": "^8.21.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

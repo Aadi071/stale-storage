@@ -1,0 +1,7 @@
+{
+  "start": "node server.mjs v3",
+  "baseUrl": "http://localhost:4319",
+  "seed": "seed.ts",
+  "checks": "checks.ts",
+  "pages": ["/", "/cart", "/settings", "/notes"]
+}

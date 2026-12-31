@@ -1,0 +1,27 @@
+name: Wrong result
+description: A page that works is reported, a problem with old data is missed, or a login got into a snapshot
+labels: [bug]
+body:
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `stale-storage`
+      description: Remove anything private first. Never paste a token
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: storage
+    attributes:
+      label: What the app stores
+      description: localStorage or IndexedDB, which library, and what it looks like. Names and kinds are enough
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: What do you see with `stale-storage open`?
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of stale-storage, Playwright and Node
