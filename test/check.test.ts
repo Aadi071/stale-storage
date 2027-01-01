@@ -107,6 +107,12 @@ test("an error that comes after a long time of loading, and a page that never fi
   expect(report.notes.join()).not.toContain("does not finish loading");
 });
 
+test("common Chinese loading text keeps a page loading", async () => {
+  const url = await serve(() => ({ html: '<!doctype html><link rel="icon" href="data:,"><h1>加载中…</h1>' }));
+  const report = await run(url, { config: { timeout: 1000 }, old });
+  expect(report.notes).toContain("/ does not finish loading with an empty browser either, so what comes later was not seen");
+});
+
 test("a page that is always loading somewhere is not blamed on old data, and says so", async () => {
   const url = await serve(() => ({ html: '<!doctype html><link rel="icon" href="data:,"><h1>News</h1><p>All about loading times</p><div aria-busy="true">x</div>' }));
   const report = await run(url, { old });
