@@ -137,7 +137,7 @@ function isLoading(): boolean {
   // Only a short text that stands alone, because an article can be about loading.
   const texts = document.createTreeWalker(document.body ?? document, NodeFilter.SHOW_TEXT);
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-    if (/^\s*((loading|initiali[sz]ing|please wait)\b[^.…]{0,60}(\.{2,3}|…)|loading|please wait\.?)\s*$/i.test(node.nodeValue!) && node.parentElement && !node.parentElement.closest("script, style, button, option") && isSeen(node.parentElement)) return true;
+    if (/^\s*((loading|initiali[sz]ing|please wait)\b[^.…]{0,60}(\.{2,3}|…)|loading|please wait\.?|(?:加载中|正在加载|请稍候)[。.…]{0,3})\s*$/iu.test(node.nodeValue!) && node.parentElement && !node.parentElement.closest("script, style, button, option") && isSeen(node.parentElement)) return true;
   }
   return false;
 }
