@@ -39,6 +39,17 @@ test("an app that does not start", async () => {
   await expect(startApp(undefined, dir, url, 1000)).rejects.toThrow("Nothing answers at");
 });
 
+test("an app that stops when its input is closed, as the server of esbuild does", async () => {
+  const port = await freePort();
+  const url = `http://localhost:${port}`;
+  const dir = folder({ "app.mjs": `${app("hi")} process.stdin.on("end", () => process.exit()).resume();` });
+  const running = await startApp(`node app.mjs ${port}`, dir, new URL(url), 30_000);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(await answers(url)).toBe(true);
+  await running.stop();
+  expect(await answers(url)).toBe(false);
+});
+
 test("another version that is still running is not used by mistake", async () => {
   await expect(startApp("node x.mjs", folder(), new URL(await serve(() => "")), 1000)).rejects.toThrow("Something already answers");
 });

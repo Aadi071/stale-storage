@@ -64,6 +64,8 @@ export async function startApp(command: string | undefined, dir: string, url: UR
 /** Run a command until it ends. */
 export async function runOnce(command: string, dir: string, env: NodeJS.ProcessEnv = {}): Promise<void> {
   const [child, output] = run(command, dir, env);
+  // A command that asks something would wait forever.
+  child.stdin?.end();
   const app: App = { stop: () => stopTree(child) };
   running.add(app);
   const code = await new Promise((resolve) => child.once("close", resolve));
@@ -73,7 +75,8 @@ export async function runOnce(command: string, dir: string, env: NodeJS.ProcessE
 
 function run(command: string, dir: string, env: NodeJS.ProcessEnv = {}): [ChildProcess, () => string] {
   // On Linux and macOS, "detached" makes a group with this program and what it starts.
-  const child = spawn(command, { shell: true, cwd: dir, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, detached: !WINDOWS });
+  // The input stays open, because some servers, such as the one of esbuild, stop when it is closed.
+  const child = spawn(command, { shell: true, cwd: dir, env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"], windowsHide: true, detached: !WINDOWS });
   let output = "";
   for (const stream of [child.stdout!, child.stderr!]) stream.setEncoding("utf8").on("data", (text: string) => (output = (output + text).slice(-MOST_OUTPUT)));
   child.on("error", (error) => (output += error.message));
@@ -103,7 +106,7 @@ async function stopTree(child: ChildProcess): Promise<void> {
     for (const end = Date.now() + GRACE; Date.now() < end && signal(0); ) await sleep(50);
     signal("SIGKILL");
   }
-  for (const stream of [child.stdout, child.stderr]) stream?.destroy();
+  for (const stream of [child.stdin, child.stdout, child.stderr]) stream?.destroy();
 }
 
 /** The next version needs the same address. */
