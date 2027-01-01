@@ -16,6 +16,17 @@ export const dataOf = ({ origins }: Snapshot): Data => ({ localStorage: origins[
 /** Whether the values need Playwright's own form, which older versions cannot read. */
 export const hasEncoded = ({ indexedDB }: Data): boolean => indexedDB.some(({ stores }) => stores.some(({ records }) => records.some((record) => record.valueEncoded !== undefined || record.keyEncoded !== undefined)));
 
+
+/** The snapshots asked for by name, or all of them when no name is given. A name without a snapshot is an error that lists the snapshots that exist. */
+export function pickSnapshots(snapshots: readonly SnapshotFile[], names: readonly string[] = []): SnapshotFile[] {
+  if (!names.length) return [...snapshots];
+  const existing = snapshots.map(({ name }) => name);
+  const unknown = names.filter((name) => !existing.includes(name));
+  if (unknown.length) throw new SetupError(`There is no snapshot ${unknown.map((name) => `"${name}"`).join(", ")}. The snapshots are: ${existing.join(", ") || "none"}`);
+  const wanted = new Set(names);
+  return snapshots.filter(({ name }) => wanted.has(name));
+}
+
 export function writeSnapshot(dir: string, file: string, snapshot: Snapshot): void {
   const full = path.resolve(dir, file);
   mkdirSync(path.dirname(full), { recursive: true });

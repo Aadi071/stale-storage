@@ -14,7 +14,7 @@ import { SetupError } from "./types.js";
 const HELP = `Usage:
   stale-storage save [name]          save the browser data of this version
   stale-storage save --tag <tag>     the same for an older version, from its git tag
-  stale-storage check                open this version with all saved data
+  stale-storage check [name...]      open this version with all saved data, or only the named snapshots
   stale-storage open <name> [page]   look at this version with old data yourself
 
 Save once per release, and check on each pull request. The settings are in
@@ -87,7 +87,8 @@ async function main(): Promise<number> {
   if (!FORMATS.includes(format)) throw new SetupError(`Unknown format: ${format}`);
   if (command !== "save" && (values.tag.length || values.force)) throw new SetupError("--tag and --force are only for save");
   if (command !== "check" && format !== "text") throw new SetupError("--format is only for check");
-  if (rest.length > { save: 1, check: 0, open: 2 }[command]) throw new SetupError(`Too many names after "${command}": ${rest.join(" ")}`);
+  const most = { save: 1, check: Number.POSITIVE_INFINITY, open: 2 }[command];
+  if (rest.length > most) throw new SetupError(`Too many names after "${command}": ${rest.join(" ")}`);
 
   const { config, dir } = readConfig(values.config);
   if (values["base-url"] !== undefined) config.baseUrl = values["base-url"];
@@ -111,7 +112,7 @@ async function main(): Promise<number> {
 
   const pull = format === "github" ? currentPullRequest() : undefined;
   try {
-    const report = await check(options);
+    const report = await check({ ...options, names: rest });
     console.error("");
     console.log(format === "json" ? JSON.stringify(report, null, 2) : text(report));
     const code = exitCode(report);

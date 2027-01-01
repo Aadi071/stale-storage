@@ -68,6 +68,15 @@ npx stale-storage save          # the version in package.json, into snapshots/v1
 npx stale-storage check
 ```
 
+While you work on one old version, check only the snapshots you need by naming them:
+
+```sh
+npx stale-storage check v1.2.0
+npx stale-storage check v1.2.0 v1.3.0
+```
+
+The report then says that only some snapshots were checked. A name with no snapshot stops the check with exit code 2, and the message lists the snapshots that exist.
+
 To look at a problem yourself, open the app with old data:
 
 ```sh
@@ -148,6 +157,7 @@ The exit code is 0 when there is no problem with old data, 1 when a page fails w
 | `--force` | For `save`: replace a snapshot that is there |
 | `--allow-host` | Also use this host, such as a test server |
 | `-f, --format` | For `check`: `text`, `json`, or `github` (job summary and pull request comment) |
+| names after `check` | Check only these snapshots, such as `npx stale-storage check v1.2.0 v1.3.0` |
 | `--headed` | Show the browser |
 
 ## Config

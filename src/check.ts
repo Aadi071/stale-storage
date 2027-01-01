@@ -7,7 +7,7 @@ import { isObject, type Config } from "./config.js";
 import { baseOf } from "./guard.js";
 import { HINTS } from "./hints.js";
 import { compareShapes, sortByErrors } from "./shapes.js";
-import { dataOf, hasEncoded, readSnapshots, type SnapshotFile } from "./snapshot.js";
+import { dataOf, hasEncoded, pickSnapshots, readSnapshots, type SnapshotFile } from "./snapshot.js";
 import { SetupError, type Control, type Data, type Failure, type Problem, type Report, type SnapshotResult, type StorageHint } from "./types.js";
 import { visit, type Check, type Visit, type VisitOptions } from "./visit.js";
 
@@ -19,6 +19,8 @@ export interface Options {
   allowHosts?: readonly string[];
   /** Show the browser. */
   headed?: boolean;
+  /** Only check the snapshots with these names. All of them when it is empty. */
+  names?: readonly string[];
   /** What happens, for people who wait. */
   onProgress?(text: string): void;
 }
@@ -30,10 +32,12 @@ export const isScript = (given: unknown): given is Script => typeof given === "f
 export const loadLogin = ({ login }: Config, dir: string): Promise<Script | undefined> => loadScript(login, dir, "login script", isScript, "async (page) => { … }");
 export const loadSeed = ({ seed }: Config, dir: string): Promise<Script | undefined> => loadScript(seed, dir, "seed script", isScript, "async (page) => { … }");
 
-export async function check({ config, dir, allowHosts = [], headed = false, onProgress = () => {} }: Options): Promise<Report> {
+export async function check({ config, dir, allowHosts = [], headed = false, names = [], onProgress = () => {} }: Options): Promise<Report> {
   const base = baseOf(config.baseUrl, allowHosts);
-  const snapshots = readSnapshots(dir, config.folder);
-  if (!snapshots.length) throw new SetupError(`There is no snapshot in ${config.folder} yet. Make the first one with: npx stale-storage save\nOr from an older version that has a git tag: npx stale-storage save --tag v1.2.0`);
+  const all = readSnapshots(dir, config.folder);
+  if (!all.length) throw new SetupError(`There is no snapshot in ${config.folder} yet. Make the first one with: npx stale-storage save\nOr from an older version that has a git tag: npx stale-storage save --tag v1.2.0`);
+  const snapshots = pickSnapshots(all, names);
+  const skipped = all.filter((one) => !snapshots.includes(one)).map(({ name }) => name);
   const [login, seed] = [await loadLogin(config, dir), await loadSeed(config, dir)];
   const isChecks = (given: unknown): boolean => isObject(given) && Object.entries(given).every(([page, one]) => page.startsWith("/") && typeof one === "function");
   const checks = (await loadScript<Record<string, Check>>(config.checks, dir, "file with checks", isChecks, '{ "/cart": async (page) => { … } }')) ?? {};
@@ -45,7 +49,7 @@ export async function check({ config, dir, allowHosts = [], headed = false, onPr
   try {
     const { browser, version } = await launch(dir, config.browser, headed);
     try {
-      return await compare(browser, { config, base, login, seed, checks, hints, pages, snapshots, version, onProgress });
+      return await compare(browser, { config, base, login, seed, checks, hints, pages, snapshots, skipped, version, onProgress });
     } finally {
       await browser.close();
     }
@@ -63,12 +67,15 @@ interface Around {
   hints: StorageHint[];
   pages: string[];
   snapshots: SnapshotFile[];
+  /** Snapshots that were saved but not checked, because other names were asked for. */
+  skipped: string[];
   version: string;
   onProgress(text: string): void;
 }
 
-async function compare(browser: Browser, { config, base, login, seed, checks, hints, pages, snapshots, version, onProgress }: Around): Promise<Report> {
+async function compare(browser: Browser, { config, base, login, seed, checks, hints, pages, snapshots, skipped, version, onProgress }: Around): Promise<Report> {
   const notes: string[] = [];
+  if (skipped.length) notes.push(`Only some snapshots were checked: ${snapshots.map(({ name }) => name).join(", ")}. Not checked: ${skipped.join(", ")}`);
   const fixed = config.clock === "saved" ? undefined : config.clock;
   const common = { base, login, timeout: config.timeout, ignoreErrors: config.ignoreErrors };
   const open = (path: string, extra: Partial<VisitOptions> = {}): Promise<Visit> => visit(browser, { ...common, path, clock: fixed, ...extra });
