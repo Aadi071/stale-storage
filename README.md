@@ -43,6 +43,19 @@ Write `stale-storage.config.json`:
 }
 ```
 
+For a Next.js app using the default development script, use port 3000 instead of Vite's preview server:
+
+```json
+{
+  "start": "npm run dev",
+  "baseUrl": "http://localhost:3000",
+  "seed": "tests/seed.ts",
+  "pages": ["/", "/cart", "/settings"]
+}
+```
+
+The rest of the workflow is the same. Keep a seed script that reaches the UI and saves the state you want to compare.
+
 The **seed script** uses your app like a customer does, so that there is something to save. A Playwright test that you already have is a good start:
 
 ```ts
