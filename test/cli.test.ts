@@ -104,3 +104,24 @@ test("wrong use is explained, with exit code 2", async () => {
   const { version } = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { version: string };
   expect((await cli(["--version"], dir)).stdout.trim()).toBe(version);
 });
+
+test("check can be given the snapshots to use, and says that the others were not checked", async () => {
+  const { url, env } = await shop();
+  const single = await cli(["check", "--format", "json", "--base-url", url, "v2.0.0"], sample, env);
+  const one = parse(single.stdout);
+  expect(single.code).toBe(0);
+  expect(one.snapshots.map(({ name }) => name)).toEqual(["v2.0.0"]);
+  expect(one.notes).toContain("Only some snapshots were checked: v2.0.0. Not checked: v1.0.0");
+  const both = await cli(["check", "--format", "json", "--base-url", url, "v2.0.0", "v1.0.0"], sample, env);
+  const two = parse(both.stdout);
+  expect(both.code).toBe(1);
+  expect(two.snapshots.map(({ name, status }) => `${name} ${status}`)).toEqual(["v2.0.0 ok", "v1.0.0 failed"]);
+  expect(two.notes.filter((note) => note.startsWith("Only some snapshots"))).toEqual([]);
+});
+
+test("a name without a snapshot stops the check and lists the snapshots that exist", async () => {
+  const { url, env } = await shop();
+  const { code, stderr } = await cli(["check", "--base-url", url, "nope"], sample, env);
+  expect(code).toBe(2);
+  expect(stderr).toContain('There is no snapshot "nope". The snapshots are: v2.0.0, v1.0.0');
+});

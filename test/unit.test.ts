@@ -7,7 +7,7 @@ import { baseOf } from "../src/guard.js";
 import { HINTS } from "../src/hints.js";
 import { exitCode, headline, markdown, text } from "../src/report.js";
 import { compareShapes, sortByErrors } from "../src/shapes.js";
-import { fileOf, readSnapshots } from "../src/snapshot.js";
+import { fileOf, pickSnapshots, readSnapshots } from "../src/snapshot.js";
 import type { Data, Database, Report, SnapshotResult } from "../src/types.js";
 import { folder, snapshot, stored } from "./fixture.js";
 
@@ -167,6 +167,16 @@ test("the newest snapshot comes first, by version and not by name", () => {
   expect(readSnapshots(folder(), "s")).toEqual([]);
 });
 
+test("only the named snapshots are picked, and an unknown name lists the ones that exist", () => {
+  const files = Object.fromEntries(["v1.0.0", "v2.0.0", "v3.0.0"].map((name) => [`s/${name}.json`, snapshot(name, stored({ a: 1 }))]));
+  const all = readSnapshots(folder(files), "s");
+  expect(pickSnapshots(all).map(({ name }) => name)).toEqual(["v3.0.0", "v2.0.0", "v1.0.0"]);
+  expect(pickSnapshots(all, ["v1.0.0"]).map(({ name }) => name)).toEqual(["v1.0.0"]);
+  expect(pickSnapshots(all, ["v1.0.0", "v2.0.0"]).map(({ name }) => name)).toEqual(["v2.0.0", "v1.0.0"]);
+  expect(() => pickSnapshots(all, ["v9.0.0"])).toThrow('There is no snapshot "v9.0.0". The snapshots are: v3.0.0, v2.0.0, v1.0.0');
+  expect(() => pickSnapshots(all, ["v1.0.0", "nope", "v9"])).toThrow('There is no snapshot "nope", "v9". The snapshots are: v3.0.0, v2.0.0, v1.0.0');
+});
+
 test("names of files", () => {
   expect([fileOf("snapshots", "v1.2.0"), fileOf("a\\b", "release/1.2"), fileOf("s", "@me/app@1.2.0"), fileOf("s", "../../x")]).toEqual(["snapshots/v1.2.0.json", "a/b/release-1.2.json", "s/me-app-1.2.0.json", "s/x.json"]);
 });
@@ -209,6 +219,12 @@ describe("the report", () => {
     const lines = text(report(one({ name: "v2" }), bad)).split("\n");
     expect(lines.filter((line) => /^(Data from|Empty)/.test(line))).toEqual(["Data from v2    ok", "Data from v1    FAILED", "Empty browser   ok"]);
     expect(lines).toContain("                    and 2 changes more");
+  });
+
+  test("a report says when only some snapshots were checked", () => {
+    const partial = { ...report(one({ name: "v1" })), notes: ["Only some snapshots were checked: v1. Not checked: v2"] };
+    expect(text(partial)).toContain("Note: Only some snapshots were checked: v1. Not checked: v2");
+    expect(markdown(partial)).toContain("- Note: `Only some snapshots were checked: v1. Not checked: v2`");
   });
 
   test("text from the app cannot add links or mentions to a comment", () => {
