@@ -1,6 +1,6 @@
 # Writing a hint
 
-When a page fails with old data, the report lists what is stored in another form now. A hint adds which library saved an entry, and with which version. Zustand and Redux Persist are built in.
+When a page fails with old data, the report lists what is stored in another form now. A hint adds which library saved an entry, and with which version. Zustand and Redux Persist are built in. The example in [`examples/localforage.mjs`](../examples/localforage.mjs) identifies localForage's default IndexedDB database (`localforage`) and store (`keyvaluepairs`).
 
 A hint is a module whose default export is one hint, or a list. It runs with the rights of the command, so only use hints that you trust.
 
